@@ -45,7 +45,7 @@ const RootNavigator: React.FC = () => {
 
   // 3. Once we have the token in state, call /auth/me to restore the user profile
   useEffect(() => {
-    if (accessToken === null) {
+    if (!isHydrating || accessToken === null) {
       return;
     }
 

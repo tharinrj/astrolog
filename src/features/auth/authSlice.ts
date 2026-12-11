@@ -72,7 +72,11 @@ const authSlice = createSlice({
   extraReducers: builder => {
     builder.addCase(readStoredToken.fulfilled, (state, action) => {
       state.accessToken = action.payload;
-      // isHydrating stays true — RootNavigator awaits /auth/me next
+      if (action.payload === null) {
+        state.isHydrating = false;
+        state.hydrated = true;
+      }
+      // Otherwise isHydrating stays true — RootNavigator awaits /auth/me next
     });
     builder.addCase(readStoredToken.rejected, state => {
       state.isHydrating = false;
