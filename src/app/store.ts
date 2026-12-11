@@ -9,12 +9,13 @@ import {setStorageItem, STORAGE_KEYS} from './storage';
 import themeReducer, {setThemeMode, toggleTheme} from '../theme/themeSlice';
 import authReducer from '../features/auth/authSlice';
 import {authApi} from '../features/auth/authApi';
+import {spaceNewsApi} from '../features/articles/spaceNewsApi';
 
 const rootReducer = combineReducers({
   theme: themeReducer,
   auth: authReducer,
   [authApi.reducerPath]: authApi.reducer,
-  // Phase 3: [spaceNewsApi.reducerPath]: spaceNewsApi.reducer,
+  [spaceNewsApi.reducerPath]: spaceNewsApi.reducer,
   // Phase 4: favourites: favouritesReducer,
 });
 
@@ -37,7 +38,8 @@ export const store = configureStore({
       serializableCheck: false,
     })
       .prepend(persistenceListener.middleware)
-      .concat(authApi.middleware),
+      .concat(authApi.middleware)
+      .concat(spaceNewsApi.middleware),
 });
 
 export type AppDispatch = typeof store.dispatch;
