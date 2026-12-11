@@ -1,7 +1,6 @@
 // src/features/auth/RegisterScreen.tsx
 import React, {useState} from 'react';
 import {
-  Alert,
   StyleSheet,
   Text,
   TextInput,
@@ -14,6 +13,8 @@ import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {Feather} from '@expo/vector-icons';
 import {registerSchema, type RegisterFormValues} from './schemas';
 import {useRegisterMutation} from './authApi';
+import {AuthFeedbackBanner} from './AuthFeedbackBanner';
+import {extractAuthErrorMessage} from './utils';
 import {ScreenWrapper} from '../../components/ScreenWrapper';
 import {Button} from '../../components/Button';
 import {useTheme} from '../../theme/useTheme';
@@ -44,6 +45,9 @@ const RegisterScreen: React.FC<Props> = ({navigation}) => {
   const {colors, spacing, radii, typography} = useTheme();
   const [registerMutation, {isLoading}] = useRegisterMutation();
   const [visibleFields, setVisibleFields] = useState<Record<string, boolean>>({});
+  const [feedback, setFeedback] = useState<{variant: 'error' | 'success'; message: string} | null>(
+    null,
+  );
 
   const toggleVisible = (name: string): void =>
     setVisibleFields(prev => ({...prev, [name]: !prev[name]}));
@@ -58,6 +62,7 @@ const RegisterScreen: React.FC<Props> = ({navigation}) => {
   });
 
   const onSubmit = async (values: RegisterFormValues): Promise<void> => {
+    setFeedback(null);
     try {
       await registerMutation({
         firstName: values.firstName,
@@ -67,16 +72,18 @@ const RegisterScreen: React.FC<Props> = ({navigation}) => {
         password: values.password,
       }).unwrap();
 
-      Alert.alert(
-        'Account Created! 🚀',
-        `Welcome, ${values.firstName}! Your account has been created successfully. Please log in with your credentials.`,
-        [{text: 'Go to Login', onPress: () => navigation.navigate('Login')}],
-      );
-    } catch {
-      Alert.alert(
-        'Registration failed',
-        'Unable to create your account. Please check your details and try again.',
-      );
+      setFeedback({
+        variant: 'success',
+        message: `Welcome, ${values.firstName}! Your account was simulated via DummyJSON. Note: DummyJSON only signs in pre-seeded demo accounts (e.g. emilys / emilyspass).`,
+      });
+    } catch (err) {
+      setFeedback({
+        variant: 'error',
+        message: extractAuthErrorMessage(
+          err,
+          'Unable to create your account. Please check your details and try again.',
+        ),
+      });
     }
   };
 
@@ -127,7 +134,10 @@ const RegisterScreen: React.FC<Props> = ({navigation}) => {
                     autoCorrect={false}
                     value={value}
                     onBlur={onBlur}
-                    onChangeText={onChange}
+                    onChangeText={text => {
+                      if (feedback) setFeedback(null);
+                      onChange(text);
+                    }}
                     returnKeyType="next"
                     accessibilityLabel={field.label}
                   />
@@ -156,6 +166,17 @@ const RegisterScreen: React.FC<Props> = ({navigation}) => {
         ))}
 
         <View style={{marginTop: spacing.md}}>
+          {feedback && (
+            <AuthFeedbackBanner
+              variant={feedback.variant}
+              message={feedback.message}
+              actionLabel={feedback.variant === 'success' ? 'Go to Sign In' : undefined}
+              onActionPress={
+                feedback.variant === 'success' ? () => navigation.navigate('Login') : undefined
+              }
+              testID="register-feedback-banner"
+            />
+          )}
           <Button
             label="Create Account"
             onPress={handleSubmit(onSubmit)}

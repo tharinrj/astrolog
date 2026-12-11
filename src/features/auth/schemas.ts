@@ -7,6 +7,7 @@ import {z} from 'zod';
 export const loginSchema = z.object({
   username: z
     .string()
+    .trim()
     .min(1, 'Username is required')
     .min(3, 'Username must be at least 3 characters'),
   password: z
@@ -23,15 +24,18 @@ export const registerSchema = z
   .object({
     firstName: z
       .string()
+      .trim()
       .min(1, 'First name is required')
       .max(50, 'First name is too long'),
     lastName: z
       .string()
+      .trim()
       .min(1, 'Last name is required')
       .max(50, 'Last name is too long'),
-    email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
+    email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
     username: z
       .string()
+      .trim()
       .min(1, 'Username is required')
       .min(3, 'Username must be at least 3 characters')
       .max(30, 'Username is too long')

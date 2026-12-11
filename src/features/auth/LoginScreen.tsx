@@ -1,7 +1,6 @@
 // src/features/auth/LoginScreen.tsx
 import React, {useState} from 'react';
 import {
-  Alert,
   StyleSheet,
   Text,
   TextInput,
@@ -17,6 +16,8 @@ import {loginSchema, type LoginFormValues} from './schemas';
 import {useLoginMutation} from './authApi';
 import {loginSuccess} from './authSlice';
 import type {MeUser} from './authApi';
+import {AuthFeedbackBanner} from './AuthFeedbackBanner';
+import {extractAuthErrorMessage} from './utils';
 import {ScreenWrapper} from '../../components/ScreenWrapper';
 import {Button} from '../../components/Button';
 import {useTheme} from '../../theme/useTheme';
@@ -29,6 +30,7 @@ const LoginScreen: React.FC<Props> = ({navigation}) => {
   const dispatch = useAppDispatch();
   const [loginMutation, {isLoading}] = useLoginMutation();
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const {
     control,
@@ -40,6 +42,7 @@ const LoginScreen: React.FC<Props> = ({navigation}) => {
   });
 
   const onSubmit = async (values: LoginFormValues): Promise<void> => {
+    setAuthError(null);
     try {
       const result = await loginMutation({
         username: values.username,
@@ -57,8 +60,10 @@ const LoginScreen: React.FC<Props> = ({navigation}) => {
       };
 
       await dispatch(loginSuccess({user, accessToken: result.accessToken, refreshToken: result.refreshToken}));
-    } catch {
-      Alert.alert('Login failed', 'Invalid username or password. Please try again.');
+    } catch (err) {
+      setAuthError(
+        extractAuthErrorMessage(err, 'Invalid username or password. Please try again.'),
+      );
     }
   };
 
@@ -105,7 +110,10 @@ const LoginScreen: React.FC<Props> = ({navigation}) => {
                     autoCorrect={false}
                     value={value}
                     onBlur={onBlur}
-                    onChangeText={onChange}
+                    onChangeText={text => {
+                      if (authError) setAuthError(null);
+                      onChange(text);
+                    }}
                     returnKeyType="next"
                     accessibilityLabel="Username"
                   />
@@ -143,7 +151,10 @@ const LoginScreen: React.FC<Props> = ({navigation}) => {
                     secureTextEntry={!passwordVisible}
                     value={value}
                     onBlur={onBlur}
-                    onChangeText={onChange}
+                    onChangeText={text => {
+                      if (authError) setAuthError(null);
+                      onChange(text);
+                    }}
                     returnKeyType="done"
                     onSubmitEditing={() => { void handleSubmit(onSubmit)(); }}
                     accessibilityLabel="Password"
@@ -162,6 +173,8 @@ const LoginScreen: React.FC<Props> = ({navigation}) => {
               <Text style={[styles.errorText, {color: colors.error}]}>{errors.password.message}</Text>
             )}
           </View>
+
+          {authError && <AuthFeedbackBanner variant="error" message={authError} testID="login-error-banner" />}
 
           <Button
             label="Sign In"
