@@ -50,157 +50,164 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   const showImage = Boolean(article.image_url) && failedImageUrl !== article.image_url;
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={({pressed}) => [
+    <View
+      style={[
         styles.card,
         {
           backgroundColor: colors.card,
           borderRadius: radii.lg,
           borderColor: colors.cardBorder,
-          opacity: pressed ? 0.9 : 1,
         },
         style,
-      ]}
-      accessibilityRole="button"
-      accessibilityLabel={article.title}>
-      {/* Cover Image */}
-      {showImage ? (
-        <Image
-          source={{uri: article.image_url}}
-          style={[styles.image, {borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg}]}
-          onError={() => setFailedImageUrl(article.image_url)}
-          resizeMode="cover"
-        />
-      ) : (
-        <View
-          style={[
-            styles.image,
-            styles.imagePlaceholder,
-            {
-              backgroundColor: PLACEHOLDER_BG,
-              borderTopLeftRadius: radii.lg,
-              borderTopRightRadius: radii.lg,
-            },
-          ]}>
-          <Feather name="image" size={36} color={colors.textDisabled} />
-        </View>
-      )}
-
-      {/* Content */}
-      <View style={[styles.content, {padding: spacing.base}]}>
-        {/* Badge row */}
-        <View style={styles.badgeRow}>
+      ]}>
+      <Pressable
+        onPress={onPress}
+        style={({pressed}) => ({opacity: pressed ? 0.9 : 1})}
+        accessibilityRole="button"
+        accessibilityLabel={article.title}>
+        {/* Cover Image */}
+        {showImage ? (
+          <Image
+            source={{uri: article.image_url}}
+            style={[styles.image, {borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg}]}
+            onError={() => setFailedImageUrl(article.image_url)}
+            resizeMode="cover"
+          />
+        ) : (
           <View
             style={[
-              styles.badge,
+              styles.image,
+              styles.imagePlaceholder,
               {
-                backgroundColor: colors.primaryLight,
-                borderRadius: radii.sm,
-                paddingHorizontal: spacing.sm,
-                paddingVertical: spacing.xs,
+                backgroundColor: PLACEHOLDER_BG,
+                borderTopLeftRadius: radii.lg,
+                borderTopRightRadius: radii.lg,
               },
+            ]}>
+            <Feather name="image" size={36} color={colors.textDisabled} />
+          </View>
+        )}
+
+        {/* Content */}
+        <View style={[styles.content, {padding: spacing.base}]}>
+          {/* Badge row */}
+          <View style={styles.badgeRow}>
+            <View
+              style={[
+                styles.badge,
+                {
+                  backgroundColor: colors.primaryLight,
+                  borderRadius: radii.sm,
+                  paddingHorizontal: spacing.sm,
+                  paddingVertical: spacing.xs,
+                },
+              ]}>
+              <Text
+                style={[
+                  styles.badgeText,
+                  {color: colors.primary, fontSize: typography.fontSizes.xs},
+                ]}>
+                {article.news_site}
+              </Text>
+            </View>
+
+            {/* Note / Photo indicators (shown when favourited) */}
+            <View style={styles.indicators}>
+              {hasNote && (
+                <View
+                  style={[
+                    styles.indicatorBadge,
+                    {backgroundColor: colors.backgroundSunken, borderRadius: radii.xs},
+                  ]}
+                  accessibilityLabel="Has field note">
+                  <Feather name="file-text" size={14} color={colors.primary} />
+                </View>
+              )}
+              {hasPhoto && (
+                <View
+                  style={[
+                    styles.indicatorBadge,
+                    {backgroundColor: colors.backgroundSunken, borderRadius: radii.xs},
+                  ]}
+                  accessibilityLabel="Has attached photo">
+                  <Feather name="camera" size={14} color={colors.accent} />
+                </View>
+              )}
+            </View>
+          </View>
+
+          {/* Title */}
+          <Text
+            style={[
+              styles.title,
+              {
+                color: colors.textPrimary,
+                fontSize: typography.fontSizes.md,
+                marginTop: spacing.sm,
+                marginBottom: spacing.xs,
+              },
+            ]}
+            numberOfLines={2}>
+            {article.title}
+          </Text>
+
+          {/* Summary */}
+          <Text
+            style={[
+              styles.summary,
+              {
+                color: colors.textSecondary,
+                fontSize: typography.fontSizes.sm,
+                lineHeight: 18,
+              },
+            ]}
+            numberOfLines={2}>
+            {article.summary}
+          </Text>
+
+          {/* Reserve room for the separate favourite control. */}
+          <View
+            style={[
+              styles.footer,
+              {marginTop: spacing.sm},
+              onToggleFavourite && {paddingRight: MIN_TOUCH_TARGET + spacing.sm},
             ]}>
             <Text
               style={[
-                styles.badgeText,
-                {color: colors.primary, fontSize: typography.fontSizes.xs},
+                styles.date,
+                {color: colors.textDisabled, fontSize: typography.fontSizes.xs},
               ]}>
-              {article.news_site}
+              {formatPublishedDate(article.published_at)}
             </Text>
           </View>
-
-          {/* Note / Photo indicators (shown when favourited) */}
-          <View style={styles.indicators}>
-            {hasNote && (
-              <View
-                style={[
-                  styles.indicatorBadge,
-                  {backgroundColor: colors.backgroundSunken, borderRadius: radii.xs},
-                ]}
-                accessibilityLabel="Has field note">
-                <Feather name="file-text" size={14} color={colors.primary} />
-              </View>
-            )}
-            {hasPhoto && (
-              <View
-                style={[
-                  styles.indicatorBadge,
-                  {backgroundColor: colors.backgroundSunken, borderRadius: radii.xs},
-                ]}
-                accessibilityLabel="Has attached photo">
-                <Feather name="camera" size={14} color={colors.accent} />
-              </View>
-            )}
-          </View>
         </View>
+      </Pressable>
 
-        {/* Title */}
-        <Text
+      {/* Sibling controls avoid nested HTML buttons on web. */}
+      {onToggleFavourite && (
+        <Pressable
+          onPress={onToggleFavourite}
+          hitSlop={8}
           style={[
-            styles.title,
+            styles.favouriteBtn,
             {
-              color: colors.textPrimary,
-              fontSize: typography.fontSizes.md,
-              marginTop: spacing.sm,
-              marginBottom: spacing.xs,
+              bottom: spacing.base,
+              right: spacing.base,
+              borderRadius: radii.full,
+              backgroundColor: isFavourited ? colors.primaryLight : 'transparent',
             },
           ]}
-          numberOfLines={2}>
-          {article.title}
-        </Text>
-
-        {/* Summary */}
-        <Text
-          style={[
-            styles.summary,
-            {
-              color: colors.textSecondary,
-              fontSize: typography.fontSizes.sm,
-              lineHeight: 18,
-            },
-          ]}
-          numberOfLines={2}>
-          {article.summary}
-        </Text>
-
-        {/* Footer row: date + favourite toggle */}
-        <View style={[styles.footer, {marginTop: spacing.sm}]}>
-          <Text
-            style={[
-              styles.date,
-              {color: colors.textDisabled, fontSize: typography.fontSizes.xs},
-            ]}>
-            {formatPublishedDate(article.published_at)}
-          </Text>
-
-          {onToggleFavourite && (
-            <Pressable
-              onPress={event => {
-                event.stopPropagation?.();
-                onToggleFavourite();
-              }}
-              hitSlop={8}
-              style={[
-                styles.favouriteBtn,
-                {
-                  borderRadius: radii.full,
-                  backgroundColor: isFavourited ? colors.primaryLight : 'transparent',
-                },
-              ]}
-              accessibilityRole="button"
-              accessibilityState={{selected: isFavourited}}
-              accessibilityLabel={isFavourited ? 'Remove from favourites' : 'Add to favourites'}>
-              <Feather
-                name="bookmark"
-                size={20}
-                color={isFavourited ? colors.primary : colors.textDisabled}
-              />
-            </Pressable>
-          )}
-        </View>
-      </View>
-    </Pressable>
+          accessibilityRole="button"
+          accessibilityState={{selected: isFavourited}}
+          accessibilityLabel={isFavourited ? 'Remove from favourites' : 'Add to favourites'}>
+          <Feather
+            name="bookmark"
+            size={20}
+            color={isFavourited ? colors.primary : colors.textDisabled}
+          />
+        </Pressable>
+      )}
+    </View>
   );
 };
 
@@ -253,6 +260,7 @@ const styles = StyleSheet.create({
   },
   summary: {},
   footer: {
+    minHeight: MIN_TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -261,6 +269,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   favouriteBtn: {
+    position: 'absolute',
     minWidth: MIN_TOUCH_TARGET,
     minHeight: MIN_TOUCH_TARGET,
     alignItems: 'center',
