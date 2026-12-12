@@ -19,6 +19,7 @@ import favouritesReducer, {
   setPhoto,
   removePhoto,
 } from '../features/favourites/favouritesSlice';
+import {deleteStoredPhoto} from '../features/favourites/photoStorageService';
 
 const rootReducer = combineReducers({
   theme: themeReducer,
@@ -51,8 +52,27 @@ persistenceListener.startListening({
     removePhoto,
   ),
   effect: async (_action, listenerApi) => {
-    const items = listenerApi.getState().favourites.items;
-    await setStorageJson(STORAGE_KEYS.FAVOURITES, items);
+    // Capture both snapshots synchronously before any await
+    const prevItems = listenerApi.getOriginalState().favourites.items;
+    const nextItems = listenerApi.getState().favourites.items;
+
+    const nextPhotoUris = new Set(
+      nextItems
+        .map(item => item.photoUri)
+        .filter((uri): uri is string => typeof uri === 'string' && uri.length > 0),
+    );
+    const removedPhotoUris = prevItems
+      .map(item => item.photoUri)
+      .filter(
+        (uri): uri is string =>
+          typeof uri === 'string' && uri.length > 0 && !nextPhotoUris.has(uri),
+      );
+
+    await setStorageJson(STORAGE_KEYS.FAVOURITES, nextItems);
+
+    for (const uri of removedPhotoUris) {
+      await deleteStoredPhoto(uri);
+    }
   },
 });
 

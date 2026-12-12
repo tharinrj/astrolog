@@ -20,6 +20,16 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AstroLog needs access to your photo library to attach photos to your space field notes.",
+          "cameraPermission": "AstroLog needs access to your camera to capture photos for your space field notes.",
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }

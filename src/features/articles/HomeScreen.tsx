@@ -20,6 +20,7 @@ import {
   toggleFavourite,
   type FavouriteItem,
 } from '../favourites/favouritesSlice';
+import {confirmUnfavouriteWithAttachments} from '../favourites/confirmAction';
 import {useTheme} from '../../theme/useTheme';
 import type {HomeStackParamList} from '../../navigation/types';
 import type {Article} from './spaceNewsApi';
@@ -110,6 +111,7 @@ const HomeScreen: React.FC<Props> = ({navigation}) => {
         }
         renderItem={({item}) => {
           const favItem = favLookup[item.id];
+          const hasAttachments = Boolean(favItem?.note || favItem?.photoUri);
           return (
             <ArticleCard
               article={item}
@@ -117,7 +119,11 @@ const HomeScreen: React.FC<Props> = ({navigation}) => {
               isFavourited={Boolean(favItem)}
               hasNote={Boolean(favItem?.note)}
               hasPhoto={Boolean(favItem?.photoUri)}
-              onToggleFavourite={() => dispatch(toggleFavourite(item))}
+              onToggleFavourite={() =>
+                confirmUnfavouriteWithAttachments(hasAttachments, () => {
+                  dispatch(toggleFavourite(item));
+                })
+              }
               style={styles.card}
             />
           );

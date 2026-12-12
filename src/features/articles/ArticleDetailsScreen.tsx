@@ -20,9 +20,11 @@ import {ScreenWrapper} from '../../components/ScreenWrapper';
 import {Button} from '../../components/Button';
 import {useAppDispatch, useAppSelector} from '../../app/hooks';
 import {
-  selectIsArticleFavourited,
+  selectFavouriteByArticleId,
   toggleFavourite,
 } from '../favourites/favouritesSlice';
+import {FieldNoteSection} from '../favourites/FieldNoteSection';
+import {confirmUnfavouriteWithAttachments} from '../favourites/confirmAction';
 import {useTheme} from '../../theme/useTheme';
 import {MIN_TOUCH_TARGET} from '../../theme/tokens';
 import type {HomeStackParamList} from '../../navigation/types';
@@ -40,7 +42,11 @@ const ArticleDetailsScreen: React.FC<Props> = ({route, navigation}) => {
   const dispatch = useAppDispatch();
 
   const {data: article, isLoading, isError, refetch} = useGetArticleByIdQuery(articleId);
-  const isFavourited = useAppSelector(state => selectIsArticleFavourited(state, articleId));
+  const favouriteItem = useAppSelector(state =>
+    selectFavouriteByArticleId(state, articleId),
+  );
+  const isFavourited = Boolean(favouriteItem);
+  const hasAttachments = Boolean(favouriteItem?.note || favouriteItem?.photoUri);
 
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
 
@@ -111,10 +117,14 @@ const ArticleDetailsScreen: React.FC<Props> = ({route, navigation}) => {
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
-    <ScreenWrapper edges={['top', 'left', 'right']}>
+    <ScreenWrapper edges={['top', 'left', 'right']} avoidKeyboard>
       {headerBar(
         <Pressable
-          onPress={() => dispatch(toggleFavourite(article))}
+          onPress={() =>
+            confirmUnfavouriteWithAttachments(hasAttachments, () => {
+              dispatch(toggleFavourite(article));
+            })
+          }
           hitSlop={8}
           style={[
             styles.headerBtn,
@@ -136,6 +146,7 @@ const ArticleDetailsScreen: React.FC<Props> = ({route, navigation}) => {
 
       <ScrollView
         style={styles.scroll}
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{paddingBottom: spacing['3xl']}}>
         {/* Hero image */}
@@ -222,6 +233,44 @@ const ArticleDetailsScreen: React.FC<Props> = ({route, navigation}) => {
             size="lg"
             fullWidth
           />
+
+          {/* Personal Notes & Photos twist (only when article is favourited) */}
+          {favouriteItem ? (
+            <FieldNoteSection key={articleId} favourite={favouriteItem} />
+          ) : (
+            <View
+              style={[
+                styles.noteHintCard,
+                {
+                  backgroundColor: colors.backgroundSunken,
+                  borderColor: colors.cardBorder,
+                  borderRadius: radii.md,
+                  padding: spacing.base,
+                  marginTop: spacing.xl,
+                },
+              ]}>
+              <Feather name="bookmark" size={18} color={colors.primary} />
+              <Text
+                style={[
+                  styles.noteHintText,
+                  {
+                    color: colors.textSecondary,
+                    fontSize: typography.fontSizes.sm,
+                    marginHorizontal: spacing.md,
+                  },
+                ]}>
+                Save this article to attach personal field notes and photos.
+              </Text>
+              <Button
+                label="Save"
+                icon="bookmark"
+                variant="secondary"
+                size="sm"
+                fullWidth={false}
+                onPress={() => dispatch(toggleFavourite(article))}
+              />
+            </View>
+          )}
         </View>
       </ScrollView>
     </ScreenWrapper>
@@ -277,4 +326,13 @@ const styles = StyleSheet.create({
     lineHeight: 32,
   },
   summary: {},
+  noteHintCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+  },
+  noteHintText: {
+    flex: 1,
+    lineHeight: 19,
+  },
 });

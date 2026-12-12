@@ -12,6 +12,7 @@ import {
   selectFavouritesHydrated,
   type FavouriteItem,
 } from './favouritesSlice';
+import {confirmUnfavouriteWithAttachments} from './confirmAction';
 import {ArticleCard} from '../articles/ArticleCard';
 import {EmptyView, LoadingView} from '../../components/StateView';
 import {ScreenWrapper} from '../../components/ScreenWrapper';
@@ -101,16 +102,23 @@ const FavouritesScreen: React.FC<Props> = ({navigation}) => {
             </Text>
           </View>
         }
-        renderItem={({item}) => (
-          <ArticleCard
-            article={item.article}
-            onPress={() => handleArticlePress(item.article.id)}
-            isFavourited
-            hasNote={Boolean(item.note)}
-            hasPhoto={Boolean(item.photoUri)}
-            onToggleFavourite={() => dispatch(removeFavourite(item.article.id))}
-          />
-        )}
+        renderItem={({item}) => {
+          const hasAttachments = Boolean(item.note || item.photoUri);
+          return (
+            <ArticleCard
+              article={item.article}
+              onPress={() => handleArticlePress(item.article.id)}
+              isFavourited
+              hasNote={Boolean(item.note)}
+              hasPhoto={Boolean(item.photoUri)}
+              onToggleFavourite={() =>
+                confirmUnfavouriteWithAttachments(hasAttachments, () => {
+                  dispatch(removeFavourite(item.article.id));
+                })
+              }
+            />
+          );
+        }}
         ItemSeparatorComponent={() => <View style={{height: spacing.base}} />}
         showsVerticalScrollIndicator={false}
       />
