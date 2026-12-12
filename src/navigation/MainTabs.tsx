@@ -3,6 +3,8 @@ import React from 'react';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {Feather} from '@expo/vector-icons';
 import {useTheme} from '../theme/useTheme';
+import {useAppSelector} from '../app/hooks';
+import {selectFavouritesCount} from '../features/favourites/favouritesSlice';
 import type {MainTabParamList} from './types';
 import HomeStack from './HomeStack';
 import FavouritesScreen from '../features/favourites/FavouritesScreen';
@@ -12,6 +14,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 const MainTabs: React.FC = () => {
   const {colors, typography} = useTheme();
+  const favouritesCount = useAppSelector(selectFavouritesCount);
 
   return (
     <Tab.Navigator
@@ -19,7 +22,10 @@ const MainTabs: React.FC = () => {
         headerShown: false,
         tabBarActiveTintColor: colors.tabBarActive,
         tabBarInactiveTintColor: colors.tabBarInactive,
-        tabBarStyle: {backgroundColor: colors.tabBarBackground},
+        tabBarStyle: {
+          backgroundColor: colors.tabBarBackground,
+          borderTopColor: colors.divider,
+        },
         tabBarLabelStyle: {
           fontSize: typography.fontSizes.xs,
           fontWeight: typography.fontWeights.medium,
@@ -36,7 +42,15 @@ const MainTabs: React.FC = () => {
       <Tab.Screen
         name="FavouritesTab"
         component={FavouritesScreen}
-        options={{tabBarLabel: 'Saved'}}
+        options={{
+          tabBarLabel: 'Saved',
+          tabBarBadge: favouritesCount > 0 ? favouritesCount : undefined,
+          tabBarBadgeStyle: {
+            backgroundColor: colors.primary,
+            color: colors.textInverse,
+            fontSize: typography.fontSizes.xs,
+          },
+        }}
       />
       <Tab.Screen name="ProfileTab" component={ProfileScreen} options={{tabBarLabel: 'Profile'}} />
     </Tab.Navigator>

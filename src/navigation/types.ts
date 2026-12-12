@@ -1,5 +1,6 @@
 // src/navigation/types.ts
 // Typed param lists for all navigation stacks/tabs
+import type {NavigatorScreenParams} from '@react-navigation/native';
 
 // ─── Auth Stack ───────────────────────────────────────────────────────────────
 export type AuthStackParamList = {
@@ -15,7 +16,7 @@ export type HomeStackParamList = {
 
 // ─── Main Bottom Tabs ─────────────────────────────────────────────────────────
 export type MainTabParamList = {
-  HomeTab: undefined;
+  HomeTab: NavigatorScreenParams<HomeStackParamList> | undefined;
   FavouritesTab: undefined;
   ProfileTab: undefined;
 };

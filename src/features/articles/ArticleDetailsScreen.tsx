@@ -18,7 +18,13 @@ import {formatPublishedDate} from './utils';
 import {LoadingView, ErrorView} from '../../components/StateView';
 import {ScreenWrapper} from '../../components/ScreenWrapper';
 import {Button} from '../../components/Button';
+import {useAppDispatch, useAppSelector} from '../../app/hooks';
+import {
+  selectIsArticleFavourited,
+  toggleFavourite,
+} from '../favourites/favouritesSlice';
 import {useTheme} from '../../theme/useTheme';
+import {MIN_TOUCH_TARGET} from '../../theme/tokens';
 import type {HomeStackParamList} from '../../navigation/types';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -31,10 +37,20 @@ const ArticleDetailsScreen: React.FC<Props> = ({route, navigation}) => {
   // STRICT: only articleId is extracted – never a full article object
   const {articleId} = route.params;
   const {colors, spacing, radii, typography} = useTheme();
+  const dispatch = useAppDispatch();
 
   const {data: article, isLoading, isError, refetch} = useGetArticleByIdQuery(articleId);
+  const isFavourited = useAppSelector(state => selectIsArticleFavourited(state, articleId));
 
-  const [imageError, setImageError] = useState(false);
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+
+  const handleGoBack = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('Home');
+    }
+  };
 
   const handleOpenUrl = async () => {
     if (!article?.url) return;
@@ -44,10 +60,34 @@ const ArticleDetailsScreen: React.FC<Props> = ({route, navigation}) => {
     }
   };
 
+  const headerBar = (rightContent?: React.ReactNode) => (
+    <View
+      style={[
+        styles.headerBar,
+        {
+          backgroundColor: colors.background,
+          paddingHorizontal: spacing.base,
+          paddingVertical: spacing.sm,
+          borderBottomColor: colors.divider,
+        },
+      ]}>
+      <Pressable
+        onPress={handleGoBack}
+        hitSlop={8}
+        style={styles.headerBtn}
+        accessibilityRole="button"
+        accessibilityLabel="Go back">
+        <Feather name="arrow-left" size={22} color={colors.textPrimary} />
+      </Pressable>
+      {rightContent}
+    </View>
+  );
+
   // ── Loading ────────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <ScreenWrapper>
+      <ScreenWrapper edges={['top', 'left', 'right']}>
+        {headerBar()}
         <LoadingView message="Loading article…" />
       </ScreenWrapper>
     );
@@ -56,7 +96,8 @@ const ArticleDetailsScreen: React.FC<Props> = ({route, navigation}) => {
   // ── Error ──────────────────────────────────────────────────────────────────
   if (isError || !article) {
     return (
-      <ScreenWrapper>
+      <ScreenWrapper edges={['top', 'left', 'right']}>
+        {headerBar()}
         <ErrorView
           title="Couldn't load article"
           message="Check your connection and tap Retry."
@@ -66,41 +107,32 @@ const ArticleDetailsScreen: React.FC<Props> = ({route, navigation}) => {
     );
   }
 
-  const showImage = Boolean(article.image_url) && !imageError;
+  const showImage = Boolean(article.image_url) && failedImageUrl !== article.image_url;
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
-    <ScreenWrapper edges={['bottom', 'left', 'right']}>
-      {/* Custom header bar */}
-      <View
-        style={[
-          styles.headerBar,
-          {
-            backgroundColor: colors.background,
-            paddingHorizontal: spacing.base,
-            paddingVertical: spacing.sm,
-            borderBottomColor: colors.divider,
-          },
-        ]}>
-        {/* Back button */}
+    <ScreenWrapper edges={['top', 'left', 'right']}>
+      {headerBar(
         <Pressable
-          onPress={() => navigation.goBack()}
+          onPress={() => dispatch(toggleFavourite(article))}
           hitSlop={8}
-          style={styles.headerBtn}
+          style={[
+            styles.headerBtn,
+            {
+              borderRadius: radii.full,
+              backgroundColor: isFavourited ? colors.primaryLight : 'transparent',
+            },
+          ]}
           accessibilityRole="button"
-          accessibilityLabel="Go back">
-          <Feather name="arrow-left" size={22} color={colors.textPrimary} />
-        </Pressable>
-
-        {/* Favourite toggle placeholder – wired fully in Phase 4 */}
-        <Pressable
-          hitSlop={8}
-          style={styles.headerBtn}
-          accessibilityRole="button"
-          accessibilityLabel="Toggle favourite">
-          <Feather name="bookmark" size={22} color={colors.textDisabled} />
-        </Pressable>
-      </View>
+          accessibilityState={{selected: isFavourited}}
+          accessibilityLabel={isFavourited ? 'Remove from favourites' : 'Save to favourites'}>
+          <Feather
+            name="bookmark"
+            size={22}
+            color={isFavourited ? colors.primary : colors.textDisabled}
+          />
+        </Pressable>,
+      )}
 
       <ScrollView
         style={styles.scroll}
@@ -111,7 +143,7 @@ const ArticleDetailsScreen: React.FC<Props> = ({route, navigation}) => {
           <Image
             source={{uri: article.image_url}}
             style={styles.heroImage}
-            onError={() => setImageError(true)}
+            onError={() => setFailedImageUrl(article.image_url)}
             resizeMode="cover"
           />
         ) : (
@@ -208,8 +240,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headerBtn: {
-    minWidth: 48,
-    minHeight: 48,
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
   },

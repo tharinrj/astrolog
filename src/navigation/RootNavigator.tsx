@@ -16,6 +16,7 @@ import {
 import {clearTokens} from '../features/auth/secureTokenService';
 import {authApi} from '../features/auth/authApi';
 import {hydrateTheme} from '../theme/themeSlice';
+import {hydrateFavourites} from '../features/favourites/favouritesSlice';
 import {LoadingView} from '../components/StateView';
 import {ScreenWrapper} from '../components/ScreenWrapper';
 import AuthStack from './AuthStack';
@@ -32,8 +33,9 @@ const RootNavigator: React.FC = () => {
 
   useEffect(() => {
     const hydrate = async (): Promise<void> => {
-      // 1. Load theme preference in parallel
+      // 1. Load persisted theme and favourites in parallel
       void dispatch(hydrateTheme());
+      void dispatch(hydrateFavourites());
 
       // 2. Read access token from SecureStore
       await dispatch(readStoredToken());

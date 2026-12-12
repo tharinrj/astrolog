@@ -1,3 +1,18 @@
 // src/features/favourites/index.ts
-// Phase 4 — placeholder
 export {default as FavouritesScreen} from './FavouritesScreen';
+export {
+  hydrateFavourites,
+  toggleFavourite,
+  addFavourite,
+  removeFavourite,
+  setNote,
+  deleteNote,
+  setPhoto,
+  removePhoto,
+  selectFavourites,
+  selectFavouritesHydrated,
+  selectFavouritesCount,
+  selectFavouriteByArticleId,
+  selectIsArticleFavourited,
+} from './favouritesSlice';
+export type {FavouriteItem, FavouritesState} from './favouritesSlice';

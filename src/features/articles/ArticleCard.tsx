@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import {Feather} from '@expo/vector-icons';
 import {useTheme} from '../../theme/useTheme';
+import {MIN_TOUCH_TARGET} from '../../theme/tokens';
 import {formatPublishedDate} from './utils';
 import type {Article} from './spaceNewsApi';
 
@@ -44,9 +45,9 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   style,
 }) => {
   const {colors, spacing, radii, typography} = useTheme();
-  const [imageError, setImageError] = useState(false);
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
 
-  const showImage = Boolean(article.image_url) && !imageError;
+  const showImage = Boolean(article.image_url) && failedImageUrl !== article.image_url;
 
   return (
     <Pressable
@@ -68,7 +69,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
         <Image
           source={{uri: article.image_url}}
           style={[styles.image, {borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg}]}
-          onError={() => setImageError(true)}
+          onError={() => setFailedImageUrl(article.image_url)}
           resizeMode="cover"
         />
       ) : (
@@ -112,20 +113,24 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
           {/* Note / Photo indicators (shown when favourited) */}
           <View style={styles.indicators}>
             {hasNote && (
-              <Feather
-                name="file-text"
-                size={14}
-                color={colors.textSecondary}
-                style={styles.indicator}
-              />
+              <View
+                style={[
+                  styles.indicatorBadge,
+                  {backgroundColor: colors.backgroundSunken, borderRadius: radii.xs},
+                ]}
+                accessibilityLabel="Has field note">
+                <Feather name="file-text" size={14} color={colors.primary} />
+              </View>
             )}
             {hasPhoto && (
-              <Feather
-                name="camera"
-                size={14}
-                color={colors.textSecondary}
-                style={styles.indicator}
-              />
+              <View
+                style={[
+                  styles.indicatorBadge,
+                  {backgroundColor: colors.backgroundSunken, borderRadius: radii.xs},
+                ]}
+                accessibilityLabel="Has attached photo">
+                <Feather name="camera" size={14} color={colors.accent} />
+              </View>
             )}
           </View>
         </View>
@@ -171,13 +176,23 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
 
           {onToggleFavourite && (
             <Pressable
-              onPress={onToggleFavourite}
+              onPress={event => {
+                event.stopPropagation?.();
+                onToggleFavourite();
+              }}
               hitSlop={8}
-              style={styles.favouriteBtn}
+              style={[
+                styles.favouriteBtn,
+                {
+                  borderRadius: radii.full,
+                  backgroundColor: isFavourited ? colors.primaryLight : 'transparent',
+                },
+              ]}
               accessibilityRole="button"
+              accessibilityState={{selected: isFavourited}}
               accessibilityLabel={isFavourited ? 'Remove from favourites' : 'Add to favourites'}>
               <Feather
-                name={isFavourited ? 'bookmark' : 'bookmark'}
+                name="bookmark"
                 size={20}
                 color={isFavourited ? colors.primary : colors.textDisabled}
               />
@@ -224,9 +239,13 @@ const styles = StyleSheet.create({
   indicators: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
   },
-  indicator: {
-    marginLeft: 6,
+  indicatorBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     fontWeight: '700',
@@ -242,8 +261,8 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   favouriteBtn: {
-    minWidth: 48,
-    minHeight: 48,
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
   },

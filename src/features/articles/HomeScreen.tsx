@@ -13,8 +13,13 @@ import {useGetArticlesQuery} from './spaceNewsApi';
 import {ArticleCard} from './ArticleCard';
 import {LoadingView, ErrorView, EmptyView} from '../../components/StateView';
 import {ScreenWrapper} from '../../components/ScreenWrapper';
-import {useAppSelector} from '../../app/hooks';
+import {useAppDispatch, useAppSelector} from '../../app/hooks';
 import {selectCurrentUser} from '../auth/authSlice';
+import {
+  selectFavourites,
+  toggleFavourite,
+  type FavouriteItem,
+} from '../favourites/favouritesSlice';
 import {useTheme} from '../../theme/useTheme';
 import type {HomeStackParamList} from '../../navigation/types';
 import type {Article} from './spaceNewsApi';
@@ -27,7 +32,14 @@ type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>;
 
 const HomeScreen: React.FC<Props> = ({navigation}) => {
   const {colors, spacing, typography} = useTheme();
+  const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
+  const favourites = useAppSelector(selectFavourites);
+
+  const favLookup: Record<number, FavouriteItem> = {};
+  for (const fav of favourites) {
+    favLookup[fav.article.id] = fav;
+  }
 
   const {data, isLoading, isFetching, isError, refetch} = useGetArticlesQuery();
 
@@ -96,13 +108,20 @@ const HomeScreen: React.FC<Props> = ({navigation}) => {
             message="The cosmos is quiet for now. Pull down to refresh."
           />
         }
-        renderItem={({item}) => (
-          <ArticleCard
-            article={item}
-            onPress={() => handleArticlePress(item.id)}
-            style={styles.card}
-          />
-        )}
+        renderItem={({item}) => {
+          const favItem = favLookup[item.id];
+          return (
+            <ArticleCard
+              article={item}
+              onPress={() => handleArticlePress(item.id)}
+              isFavourited={Boolean(favItem)}
+              hasNote={Boolean(favItem?.note)}
+              hasPhoto={Boolean(favItem?.photoUri)}
+              onToggleFavourite={() => dispatch(toggleFavourite(item))}
+              style={styles.card}
+            />
+          );
+        }}
         ItemSeparatorComponent={() => <View style={{height: spacing.base}} />}
         showsVerticalScrollIndicator={false}
       />
