@@ -2,6 +2,7 @@
 // RTK Query API for Spaceflight News API v4
 
 import {createApi, fetchBaseQuery} from '@reduxjs/toolkit/query/react';
+import {normalizeImageUrl} from './utils';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -22,18 +23,12 @@ export interface ArticlesResponse {
   results: Article[];
 }
 
-// ─── URL normalisation helper (also exported for unit tests) ─────────────────
-
-/** Rewrites http:// image URLs to https:// to prevent Android cleartext blocks. */
-export function normalizeArticleImageUrl(url: string | null | undefined): string {
-  if (!url) return '';
-  return url.replace(/^http:\/\//i, 'https://');
-}
+// ─── URL normalisation helper ────────────────────────────────────────────────
 
 function normalizeArticle(article: Article): Article {
   return {
     ...article,
-    image_url: normalizeArticleImageUrl(article.image_url),
+    image_url: normalizeImageUrl(article.image_url),
   };
 }
 

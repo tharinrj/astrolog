@@ -7,7 +7,9 @@
  */
 export function normalizeImageUrl(url: string | null | undefined): string {
   if (!url) return '';
-  return url.replace(/^http:\/\//i, 'https://');
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  return trimmed.replace(/^http:\/\//i, 'https://');
 }
 
 /**
