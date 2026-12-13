@@ -20,6 +20,8 @@ import {AuthFeedbackBanner} from './AuthFeedbackBanner';
 import {extractAuthErrorMessage} from './utils';
 import {ScreenWrapper} from '../../components/ScreenWrapper';
 import {Button} from '../../components/Button';
+import {IconButton} from '../../components/IconButton';
+import {MIN_TOUCH_TARGET} from '../../theme/tokens';
 import {useTheme} from '../../theme/useTheme';
 import type {AuthStackParamList} from '../../navigation/types';
 
@@ -159,13 +161,12 @@ const LoginScreen: React.FC<Props> = ({navigation}) => {
                     onSubmitEditing={() => { void handleSubmit(onSubmit)(); }}
                     accessibilityLabel="Password"
                   />
-                  <TouchableOpacity
+                  <IconButton
+                    name={passwordVisible ? 'eye-off' : 'eye'}
+                    size={18}
                     onPress={() => setPasswordVisible(v => !v)}
-                    hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
-                    style={styles.eyeButton}
-                    accessibilityLabel={passwordVisible ? 'Hide password' : 'Show password'}>
-                    <Feather name={passwordVisible ? 'eye-off' : 'eye'} size={18} color={colors.iconDefault} />
-                  </TouchableOpacity>
+                    accessibilityLabel={passwordVisible ? 'Hide password' : 'Show password'}
+                  />
                 </View>
               )}
             />
@@ -192,7 +193,7 @@ const LoginScreen: React.FC<Props> = ({navigation}) => {
           </Text>
           <TouchableOpacity
             onPress={() => navigation.navigate('Register')}
-            hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+            style={styles.footerButton}
             accessibilityRole="button"
             accessibilityLabel="Go to Register screen">
             <Text style={[styles.footerLink, {color: colors.primary}]}>Create one</Text>
@@ -220,10 +221,15 @@ const styles = StyleSheet.create({
   },
   inputIcon: {marginRight: 8},
   input: {flex: 1, fontSize: 15, minHeight: 48},
-  eyeButton: {padding: 4},
   errorText: {fontSize: 12, marginTop: 4, fontWeight: '500'},
   footer: {flexDirection: 'row', justifyContent: 'center', alignItems: 'center'},
   footerText: {fontSize: 14},
+  footerButton: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   footerLink: {fontSize: 14, fontWeight: '700'},
 });
 

@@ -17,6 +17,8 @@ import {AuthFeedbackBanner} from './AuthFeedbackBanner';
 import {extractAuthErrorMessage} from './utils';
 import {ScreenWrapper} from '../../components/ScreenWrapper';
 import {Button} from '../../components/Button';
+import {IconButton} from '../../components/IconButton';
+import {MIN_TOUCH_TARGET} from '../../theme/tokens';
 import {useTheme} from '../../theme/useTheme';
 import type {AuthStackParamList} from '../../navigation/types';
 
@@ -92,13 +94,13 @@ const RegisterScreen: React.FC<Props> = ({navigation}) => {
       <View style={[styles.container, {padding: spacing.xl}]}>
         {/* Header */}
         <View style={[styles.headerRow, {marginBottom: spacing.xl}]}>
-          <TouchableOpacity
+          <IconButton
+            name="arrow-left"
+            size={24}
+            color={colors.textPrimary}
             onPress={() => navigation.goBack()}
-            hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
-            accessibilityRole="button"
-            accessibilityLabel="Go back">
-            <Feather name="arrow-left" size={24} color={colors.textPrimary} />
-          </TouchableOpacity>
+            accessibilityLabel="Go back"
+          />
           <Text style={[styles.title, {color: colors.textPrimary, fontSize: typography.fontSizes.xl, marginLeft: spacing.md}]}>
             Create Account
           </Text>
@@ -142,17 +144,12 @@ const RegisterScreen: React.FC<Props> = ({navigation}) => {
                     accessibilityLabel={field.label}
                   />
                   {field.secure && (
-                    <TouchableOpacity
+                    <IconButton
+                      name={visibleFields[field.name] ? 'eye-off' : 'eye'}
+                      size={18}
                       onPress={() => toggleVisible(field.name)}
-                      hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
-                      style={styles.eyeButton}
-                      accessibilityLabel={visibleFields[field.name] ? `Hide ${field.label}` : `Show ${field.label}`}>
-                      <Feather
-                        name={visibleFields[field.name] ? 'eye-off' : 'eye'}
-                        size={18}
-                        color={colors.iconDefault}
-                      />
-                    </TouchableOpacity>
+                      accessibilityLabel={visibleFields[field.name] ? `Hide ${field.label}` : `Show ${field.label}`}
+                    />
                   )}
                 </View>
               )}
@@ -193,7 +190,7 @@ const RegisterScreen: React.FC<Props> = ({navigation}) => {
           </Text>
           <TouchableOpacity
             onPress={() => navigation.navigate('Login')}
-            hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+            style={styles.footerButton}
             accessibilityRole="button"
             accessibilityLabel="Go to Login screen">
             <Text style={[styles.footerLink, {color: colors.primary}]}>Sign in</Text>
@@ -219,10 +216,15 @@ const styles = StyleSheet.create({
   },
   inputIcon: {marginRight: 8},
   input: {flex: 1, fontSize: 15, minHeight: 48},
-  eyeButton: {padding: 4},
   errorText: {fontSize: 12, marginTop: 4, fontWeight: '500'},
   footer: {flexDirection: 'row', justifyContent: 'center', alignItems: 'center'},
   footerText: {fontSize: 14},
+  footerButton: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   footerLink: {fontSize: 14, fontWeight: '700'},
 });
 
